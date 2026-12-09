@@ -1,0 +1,234 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"  name="robotarm">
+
+    <link name="world"/>
+
+    <joint name="joint0" type="fixed">
+        <parent link="world"/>
+        <child link="base_link"/>
+        <origin xyz="0 0 0.25" rpy="0 0 0"/>
+    </joint>
+
+    <link name="base_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://description/meshes/visual/link_0.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </visual>
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="5.21529"/>
+            <inertia
+                ixx="0.06221035455" ixy="0.00002174177" ixz="0.00240674325"
+                                    iyy="0.06526344293" iyz="-0.00004661540"
+                                                        izz="0.02551520908"
+            />
+        </inertial>
+        <collision>
+            <geometry>
+                <mesh filename="package://description/meshes/collision/link_0.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </collision>
+    </link>
+
+    <gazebo reference="base_link">
+        <material>Gazebo/Red</material>
+    </gazebo>
+
+    <link name="link1">
+        <visual>
+            <geometry>
+                <mesh filename="package://description/meshes/visual/link_1.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </visual>
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="2.94467"/>
+            <inertia
+                ixx="0.02913341483" ixy="-0.00000917067"    ixz="-0.00559417278"
+                                    iyy="0.03126796767"     iyz="0.00003187242"
+                                                            izz="0.01023769975"
+            />
+        </inertial>
+        <collision>
+            <geometry>
+                <mesh filename="package://description/meshes/collision/link_1.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="joint1" type="revolute">
+        <parent link="base_link"/>
+        <child link="link1"/>
+        <origin xyz="0 0 0.2004" rpy="0 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.57" upper="1.57" effort="10" velocity="1.0"/>
+    </joint>
+
+    <link name="link2">
+        <visual>
+            <geometry>
+                <mesh filename="package://description/meshes/visual/link_2.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </visual>
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="6.24044"/>
+            <inertia
+                ixx="0.37993718620" ixy="-0.03331044112"    ixz="0.000002451"
+                                    iyy="0.04856156384"     iyz="-0.00070413578"
+                                                            izz="0.35302614887"
+            />
+        </inertial>
+        <collision>
+            <geometry>
+                <mesh filename="package://description/meshes/collision/link_2.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="joint2" type="revolute">
+        <parent link="link1"/>
+        <child link="link2"/>
+        <origin xyz="-0.03999 0.00109 0.118" rpy="${pi/2} 0 ${pi}"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.57" upper="1.57" effort="10" velocity="1.0"/>
+    </joint>
+
+    <link name="link3">
+        <visual>
+            <geometry>
+                <mesh filename="package://description/meshes/visual/link_3.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </visual>
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="2.84915"/>
+            <inertia
+                ixx="0.01035908453" ixy="0.00015691154" ixz="0.00000812993"
+                                    iyy="0.00938884504" iyz="-0.00002608638"
+                                                        izz="0.01236829854"
+            />
+        </inertial>
+        <collision>
+            <geometry>
+                <mesh filename="package://description/meshes/collision/link_3.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="joint3" type="revolute">
+        <parent link="link2"/>
+        <child link="link3"/>
+        <origin xyz="0 0.445 0" rpy="0 0 ${pi/2}"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.57" upper="1.57" effort="10" velocity="1.0"/>
+    </joint>
+
+    <link name="link4">
+        <visual>
+            <geometry>
+                <mesh filename="package://description/meshes/visual/link_4.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </visual>
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="2.75544"/>
+            <inertia
+                ixx="0.19367147806" ixy="-0.00000076541"    ixz="-0.00011938999"
+                                    iyy="0.19322419272"     iyz="-0.00021600756"
+                                                            izz="0.00423353938"
+            />
+        </inertial>
+        <collision>
+            <geometry>
+                <mesh filename="package://description/meshes/collision/link_4.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="joint4" type="revolute">
+        <parent link="link3"/>
+        <child link="link4"/>
+        <origin xyz="0.04 0 0" rpy="${pi/2} 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.57" upper="1.57" effort="10" velocity="1.0"/>
+    </joint>
+
+    <link name="link5">
+        <visual>
+            <geometry>
+                <mesh filename="package://description/meshes/visual/link_5.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </visual>
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="0.24589"/>
+            <inertia
+                ixx="0.00028231927" ixy="-0.00000230534"    ixz="0.00000033531"
+                                    iyy="0.00015781357"     iyz="0.00000000004"
+                                                            izz="0.00032746373"
+            />
+        </inertial>
+        <collision>
+            <geometry>
+                <mesh filename="package://description/meshes/collision/link_5.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="joint5" type="revolute">
+        <parent link="link4"/>
+        <child link="link5"/>
+        <origin xyz="0.01152 0 0.43985" rpy="${-pi/2} 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.57" upper="1.57" effort="10" velocity="1.0"/>
+    </joint>
+
+    <link name="link6">
+        <visual>
+            <geometry>
+                <mesh filename="package://description/meshes/visual/link_6.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </visual>
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="0.02419"/>
+            <inertia
+                ixx="0.00000567343" ixy="0"             ixz="0.00000000744"
+                                    iyy="0.00000564917" iyz="0"
+                                                        izz="0.00000898092"
+            />
+        </inertial>
+        <collision>
+            <geometry>
+                <mesh filename="package://description/meshes/collision/link_6.STL" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="joint6" type="revolute">
+        <parent link="link5"/>
+        <child link="link6"/>
+        <origin xyz="0 -0.07997 0.00209" rpy="${pi/2} 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.57" upper="1.57" effort="10" velocity="1.0"/>
+    </joint>
+
+    <!-- <xacro:include filename="ros2_control.xacro"/> -->
+    
+</robot>

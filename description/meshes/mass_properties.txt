@@ -1,0 +1,242 @@
+Mass properties of GP7_BASE
+     Configuration: Default
+     Coordinate system: f_0
+
+Mass = 5215.29 grams
+
+Volume = 5215293.82 cubic millimeters
+
+Surface area = 480533.47  square millimeters
+
+Center of mass: ( millimeters )
+	X = 6.17
+	Y = 0.00
+	Z = 83.16
+
+Principal axes of inertia and principal moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass.
+	 Ix = (-0.28, -0.01,  0.96)   	Px = 25237365.06
+	 Iy = (-0.96,  0.00, -0.28)   	Py = 26223941.03
+	 Iz = ( 0.01, -1.00, -0.01)   	Pz = 29000610.79
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass and aligned with the output coordinate system.
+	Lxx = 26145098.55	Lxy = 21729.17	Lxz = -267455.26
+	Lyx = 21729.17	Lyy = 28999898.09	Lyz = -46785.24
+	Lzx = -267455.26	Lzy = -46785.24	Lzz = 25316920.25
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the output coordinate system.
+	Ixx = 62210354.55	Ixy = 21741.77	Ixz = 2406743.25
+	Iyx = 21741.77	Iyy = 65263442.93	Iyz = -46615.40
+	Izx = 2406743.25	Izy = -46615.40	Izz = 25515209.08
+
+--------------------------
+
+Mass properties of GP7_S_AXIS
+     Configuration: Default
+     Coordinate system: f_1
+
+Mass = 2944.67 grams
+
+Volume = 2944667.20 cubic millimeters
+
+Surface area = 241965.54  square millimeters
+
+Center of mass: ( millimeters )
+	X = -15.67
+	Y = 0.13
+	Z = 77.95
+
+Principal axes of inertia and principal moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass.
+	 Ix = (-0.55,  0.00,  0.84)   	Px = 8202372.95
+	 Iy = ( 0.84, -0.02,  0.55)   	Py = 12553169.99
+	 Iz = ( 0.02,  1.00,  0.01)   	Pz = 12652583.28
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass and aligned with the output coordinate system.
+	Lxx = 11241256.15	Lxy = -2944.65	Lxz = -1996714.57
+	Lyx = -2944.65	Lyy = 12652543.24	Lyz = 907.08
+	Lzx = -1996714.57	Lzy = 907.08	Lzz = 9514326.83
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the output coordinate system.
+	Ixx = 29133414.83	Ixy = -9170.67	Ixz = -5594172.78
+	Iyx = -9170.67	Iyy = 31267967.67	Iyz = 31872.42
+	Izx = -5594172.78	Izy = 31872.42	Izz = 10237699.75
+
+-------------------------
+
+Mass properties of GP7_L_AXIS
+     Configuration: Default
+     Coordinate system: f_2
+
+Mass = 6240.44 grams
+
+Volume = 6240443.29 cubic millimeters
+
+Surface area = 571643.75  square millimeters
+
+Center of mass: ( millimeters )
+	X = -27.63
+	Y = 194.99
+	Z = -0.20
+
+Principal axes of inertia and principal moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass.
+	 Ix = ( 0.00, -1.00,  0.01)   	Px = 43794551.70
+	 Iy = ( 0.00,  0.01,  1.00)   	Py = 110996195.86
+	 Iz = (-1.00,  0.00,  0.00)   	Pz = 142667523.01
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass and aligned with the output coordinate system.
+	Lxx = 142666548.04	Lxy = 305655.77	Lxz = -32262.44
+	Lyx = 305655.77	Lyy = 43798634.82	Lyz = -459120.12
+	Lzx = -32262.44	Lzy = -459120.12	Lzz = 110993087.71
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the output coordinate system.
+	Ixx = 379937186.20	Ixy = -33310441.12	Ixz = 2451.00
+	Iyx = -33310441.12	Iyy = 48561563.84	Iyz = -704135.78
+	Izx = 2451.00	Izy = -704135.78	Izz = 353026148.87
+
+----------------------------
+
+Mass properties of GP7_U_AXIS
+     Configuration: Default
+     Coordinate system: f_3
+
+Mass = 2849.15 grams
+
+Volume = 2849151.23 cubic millimeters
+
+Surface area = 185342.34  square millimeters
+
+Center of mass: ( millimeters )
+	X = 20.05
+	Y = 15.91
+	Z = 0.85
+
+Principal axes of inertia and principal moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass.
+	 Ix = ( 0.40, -0.92,  0.02)   	Px = 7911877.15
+	 Iy = (-0.91, -0.40,  0.12)   	Py = 9956844.56
+	 Iz = (-0.10, -0.06, -0.99)   	Pz = 10509323.96
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass and aligned with the output coordinate system.
+	Lxx = 9635929.03	Lxy = -752103.85	Lxz = -40663.01
+	Lyx = -752103.85	Lyy = 8240831.75	Lyz = -64791.45
+	Lzx = -40663.01	Lzy = -64791.45	Lzz = 10501284.87
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the output coordinate system.
+	Ixx = 10359084.53	Ixy = 156911.54	Ixz = 8129.93
+	Iyx = 156911.54	Iyy = 9388845.04	Iyz = -26086.38
+	Izx = 8129.93	Izy = -26086.38	Izz = 12368298.54
+
+---------------
+
+Mass properties of GP7_R_AXIS
+     Configuration: Default
+     Coordinate system: f_4
+
+Mass = 2755.44 grams
+
+Volume = 2755440.59 cubic millimeters
+
+Surface area = 336205.70  square millimeters
+
+Center of mass: ( millimeters )
+	X = -0.15
+	Y = -0.16
+	Z = 245.77
+
+Principal axes of inertia and principal moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass.
+	 Ix = ( 0.00,  0.00,  1.00)   	Px = 4232865.99
+	 Iy = ( 0.00, -1.00,  0.00)   	Py = 26791458.62
+	 Iz = ( 1.00,  0.00,  0.00)   	Pz = 27238225.11
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass and aligned with the output coordinate system.
+	Lxx = 27238211.59	Lxy = -831.45	Lxz = -16380.59
+	Lyx = -831.45	Lyy = 26790930.91	Lyz = -109297.42
+	Lzx = -16380.59	Lzy = -109297.42	Lzz = 4233407.21
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the output coordinate system.
+	Ixx = 193671478.06	Ixy = -765.41	Ixz = -119389.99
+	Iyx = -765.41	Iyy = 193224192.72	Iyz = -216007.56
+	Izx = -119389.99	Izy = -216007.56	Izz = 4233539.38
+
+--------
+
+Mass properties of GP7_B_AXIS
+     Configuration: Default
+     Coordinate system: f_5
+
+Mass = 245.89 grams
+
+Volume = 245886.29 cubic millimeters
+
+Surface area = 59330.68  square millimeters
+
+Center of mass: ( millimeters )
+	X = 0.25
+	Y = -13.21
+	Z = 1.75
+
+Principal axes of inertia and principal moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass.
+	 Ix = ( 0.02, -1.00, -0.04)   	Px = 156767.13
+	 Iy = (-1.00, -0.02, -0.01)   	Py = 238680.69
+	 Iz = ( 0.01,  0.04, -1.00)   	Pz = 284790.87
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass and aligned with the output coordinate system.
+	Lxx = 238656.18	Lxy = -1480.59	Lxz = 226.15
+	Lyx = -1480.59	Lyy = 157046.00	Lyz = 5679.58
+	Lzx = 226.15	Lzy = 5679.58	Lzz = 284536.51
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the output coordinate system.
+	Ixx = 282319.27	Ixy = -2305.34	Ixz = 335.31
+	Iyx = -2305.34	Iyy = 157813.57	Iyz = 0.04
+	Izx = 335.31	Izy = 0.04	Izz = 327463.73
+
+-----
+
+Mass properties of GP7_T_AXIS
+     Configuration: Default
+     Coordinate system: f_6
+
+Mass = 24.19 grams
+
+Volume = 24191.57 cubic millimeters
+
+Surface area = 8642.66  square millimeters
+
+Center of mass: ( millimeters )
+	X = -0.07
+	Y = 0.00
+	Z = -5.89
+
+Principal axes of inertia and principal moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass.
+	 Ix = ( 0.00, -1.00,  0.00)   	Px = 4811.01
+	 Iy = ( 1.00,  0.00,  0.00)   	Py = 4835.37
+	 Iz = ( 0.00,  0.00,  1.00)   	Pz = 8980.81
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the center of mass and aligned with the output coordinate system.
+	Lxx = 4835.37	Lxy = 0.00	Lxz = -2.08
+	Lyx = 0.00	Lyy = 4811.01	Lyz = 0.00
+	Lzx = -2.08	Lzy = 0.00	Lzz = 8980.81
+
+Moments of inertia: ( grams *  square millimeters )
+Taken at the output coordinate system.
+	Ixx = 5673.43	Ixy = 0.00	Ixz = 7.44
+	Iyx = 0.00	Iyy = 5649.17	Iyz = 0.00
+	Izx = 7.44	Izy = 0.00	Izz = 8980.92
