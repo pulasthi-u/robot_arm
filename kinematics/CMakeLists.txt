@@ -10,7 +10,7 @@ find_package(ament_cmake REQUIRED)
 find_package(eigen3_cmake_module REQUIRED)
 find_package(Eigen3 REQUIRED)
 
-add_library(kinematics
+add_library(kinematics SHARED
   src/kinematics.cpp
 )
 
