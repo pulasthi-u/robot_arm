@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-package_name = 'kinematics'
+package_name = 'kinematics_py'
 
 setup(
     name=package_name,
