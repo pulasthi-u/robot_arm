@@ -69,7 +69,7 @@ namespace kinematics {
         H.t = t;
     }
 
-    void KinematicChain::add_link(double theta, double d, double a, double alpha, double variable) {
+    void KinematicChain::add_link(double theta, double d, double a, double alpha, char variable) {
         if (link_transforms.size() < num_links) {
             link_transforms.emplace_back(theta, d, a, alpha, variable);
         }

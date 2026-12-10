@@ -35,7 +35,7 @@ namespace kinematics {
         public:
             KinematicChain(std::size_t num_links) : num_links(num_links) {};
 
-            void add_link(double theta, double d, double a, double alpha, double variable);
+            void add_link(double theta, double d, double a, double alpha, char variable);
             HomogeneousMatrix get_matrix(std::size_t of, std::size_t wrt);
             
             void update_transforms(std::vector<double> joint_variables);
