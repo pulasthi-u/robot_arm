@@ -49,13 +49,31 @@ namespace ee_controller {
     controller_interface::InterfaceConfiguration EEController::state_interface_configuration() const {
         // Specify what state interfaces need to be accessed
 
-        return controller_interface::InterfaceConfiguration{controller_interface::interface_configuration_type::NONE};
+        controller_interface::InterfaceConfiguration config;
+        config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
+
+        for (std::size_t i = 0; i < 6; i++) {
+            const auto &joint_name = joint_names_[i];
+            config.names.push_back(joint_name + "/velocity");
+            // RCLCPP_INFO(get_node()->get_logger(), "added %s/velocity", joint_name.c_str());
+        };
+
+        return config;
     };
 
     controller_interface::InterfaceConfiguration EEController::command_interface_configuration() const {
         // Specify what command interfaces need to be commanded
 
-        return controller_interface::InterfaceConfiguration{controller_interface::interface_configuration_type::NONE};
+        controller_interface::InterfaceConfiguration config;
+        config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
+
+        for (std::size_t i = 0; i < 6; i++) {
+            const auto &joint_name = joint_names_[i];
+            config.names.push_back(joint_name + "/velocity");
+            // RCLCPP_INFO(get_node()->get_logger(), "added %s/velocity", joint_name.c_str());
+        };
+
+        return config;
     };
 
     controller_interface::CallbackReturn EEController::on_activate(const rclcpp_lifecycle::State& previous_state) {
