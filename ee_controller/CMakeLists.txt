@@ -32,6 +32,11 @@ target_link_libraries(ee_controller
     hardware_interface::hardware_interface
 )
 
+install(
+  DIRECTORY config
+  DESTINATION share/${PROJECT_NAME}
+)
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
