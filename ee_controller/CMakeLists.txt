@@ -7,9 +7,30 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
+find_package(kinematics REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(controller_interface REQUIRED)
+find_package(pluginlib REQUIRED)
+find_package(hardware_interface REQUIRED)
+
+add_library(ee_controller SHARED
+  src/ee_controller.cpp
+)
+
+target_include_directories(ee_controller
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+target_link_libraries(ee_controller
+  PUBLIC
+    kinematics::kinematics
+    rclcpp::rclcpp
+    controller_interface::controller_interface
+    pluginlib::pluginlib
+    hardware_interface::hardware_interface
+)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
