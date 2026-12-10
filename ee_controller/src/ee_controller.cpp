@@ -33,6 +33,16 @@ namespace ee_controller {
         alphas_ = node->get_parameter("dh.alpha").as_double_array();
         vars_ = node->get_parameter("var").as_integer_array();
 
+        for (std::size_t i = 0; i < 6; i++) {
+            chain_.add_link(
+                thetas_[i],
+                ds_[i],
+                as_[i],
+                alphas_[i],
+                static_cast<char>(vars_[i])
+            );
+        }
+
         return controller_interface::CallbackReturn::SUCCESS;
     };
 
