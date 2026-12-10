@@ -1,0 +1,23 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    ee_controller:
+      type: ee_controller/EEController
+
+ee_controller:
+  ros__parameters:
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+
+    dh_params:
+      theta: [0.0, 3.1416, 1.5708, 0.0, 0.0, 0.0]
+      d: [0.2004, 0.118, 0.0, 0.0, 0.43985, 0.00209]
+      a: [0.0, 0.0400, 0.445, 0.04, 0.01152, -0.07997]
+      alpha: [0.0, 1.5708, 0.0, 1.5708, -1.5708, 1.5708]
+      variable: [0, 0, 0, 0, 0, 0]
