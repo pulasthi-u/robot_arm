@@ -1,5 +1,6 @@
 #include <memory>
 #include <string>
+#include <Eigen/Dense>
 #include "ee_controller/ee_controller.hpp"
 
 namespace ee_controller {
@@ -54,8 +55,7 @@ namespace ee_controller {
 
         for (std::size_t i = 0; i < 6; i++) {
             const auto &joint_name = joint_names_[i];
-            config.names.push_back(joint_name + "/velocity");
-            // RCLCPP_INFO(get_node()->get_logger(), "added %s/velocity", joint_name.c_str());
+            config.names.push_back(joint_name + "/position");
         };
 
         return config;
@@ -88,9 +88,28 @@ namespace ee_controller {
         // Provide feedback to topic maybe?
         (void)time;
         (void)period;
+
+        // for (std::size_t i = 0; i < 6; i++) {
+        //     chain_.link_transforms[i].update(state_interfaces_[i].get_value());
+        // }
+
+        // Eigen::VectorXd v(6);
+        // v << 0.1, -0.2, 0.3, 0.01, 0, 0;
+
+        // Eigen::VectorXd q = chain_.joint_velocities_for(v);
         
+        // std::size_t j = 0;
+        // for (Eigen::Index i = 0; i < q.size(); ++i) {
+        //     double val = q(i);
+        //     command_interfaces_[j].set_value(val);
+        //     j++;
+        // }
 
         return controller_interface::return_type::OK;
     };
 
 }; // namespace ee_controller
+
+#include "pluginlib/class_list_macros.hpp"
+
+PLUGINLIB_EXPORT_CLASS(ee_controller::EEController, controller_interface::ControllerInterface)
