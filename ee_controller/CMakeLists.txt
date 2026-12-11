@@ -9,9 +9,10 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(kinematics REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
 find_package(controller_interface REQUIRED)
 find_package(pluginlib REQUIRED)
-find_package(hardware_interface REQUIRED)
+find_package(Eigen3 REQUIRED)
 
 add_library(ee_controller SHARED
   src/ee_controller.cpp
@@ -32,10 +33,19 @@ target_link_libraries(ee_controller
     hardware_interface::hardware_interface
 )
 
+target_link_libraries(ee_controller
+  PRIVATE
+    Eigen3::Eigen
+)
+
 install(
   DIRECTORY config
   DESTINATION share/${PROJECT_NAME}
 )
+
+ament_export_dependencies(Eigen3)
+
+pluginlib_export_plugin_description_file(controller_interface plugins.xml)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
