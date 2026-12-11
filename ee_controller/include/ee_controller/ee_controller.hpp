@@ -31,9 +31,7 @@ namespace ee_controller {
             std::vector<double> ds_;
             std::vector<double> as_;
             std::vector<double> alphas_;
-            std::vector<int64_t> vars_;
-            
-            
+            std::vector<int64_t> vars_;      
     };
 }; // namespace ee_controller
 
