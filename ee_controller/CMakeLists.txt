@@ -38,11 +38,6 @@ target_link_libraries(ee_controller
     Eigen3::Eigen
 )
 
-install(
-  DIRECTORY config
-  DESTINATION share/${PROJECT_NAME}
-)
-
 ament_export_dependencies(Eigen3)
 
 pluginlib_export_plugin_description_file(controller_interface plugins.xml)
