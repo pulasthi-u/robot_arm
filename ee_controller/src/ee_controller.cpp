@@ -79,6 +79,10 @@ namespace ee_controller {
     controller_interface::CallbackReturn EEController::on_activate(const rclcpp_lifecycle::State& previous_state) {
         (void)previous_state;
 
+        for (std::size_t i = 0; i < 6; i++) {
+            RCLCPP_INFO(get_node()->get_logger(), "state of %s is %.4f", joint_names_[i].c_str(), state_interfaces_[i].get_value());
+            chain_.link_transforms[i].update(state_interfaces_[i].get_value());
+        }
 
         return controller_interface::CallbackReturn::SUCCESS;        
     };
@@ -88,22 +92,29 @@ namespace ee_controller {
         // Provide feedback to topic maybe?
         (void)time;
         (void)period;
+        const double max_vel = 0.5;
 
-        // for (std::size_t i = 0; i < 6; i++) {
-        //     chain_.link_transforms[i].update(state_interfaces_[i].get_value());
-        // }
+        for (std::size_t i = 0; i < 6; i++) {
+            chain_.link_transforms[i].update(state_interfaces_[i].get_value());
+        }
 
-        // Eigen::VectorXd v(6);
-        // v << 0.1, -0.2, 0.3, 0.01, 0, 0;
+        if (time.seconds() - last_time_ > 3) {
+            last_time_ = time.seconds();
+            multiplier_ *= -1;
+            RCLCPP_INFO(get_node()->get_logger(), "flipping");
+        }
+        Eigen::VectorXd v(6);
+        v << 0.05, 0.00, 0.05, 0.1, 0, 0.0;
+        v = v * multiplier_;
 
-        // Eigen::VectorXd q = chain_.joint_velocities_for(v);
+        Eigen::VectorXd q = chain_.joint_velocities_for(v);
         
-        // std::size_t j = 0;
-        // for (Eigen::Index i = 0; i < q.size(); ++i) {
-        //     double val = q(i);
-        //     command_interfaces_[j].set_value(val);
-        //     j++;
-        // }
+        std::size_t j = 0;
+        for (Eigen::Index i = 0; i < q.size(); ++i) {
+            double val = std::clamp(q(i), -max_vel, max_vel);
+            command_interfaces_[j].set_value(val);
+            j++;
+        }
 
         return controller_interface::return_type::OK;
     };
