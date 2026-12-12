@@ -15,71 +15,59 @@ namespace kinematics {
         return HomogeneousMatrix(rotation, translation);
     };
 
-    LinkTransform::LinkTransform(double theta, double d, double a, double alpha, char variable) :
+    LinkTransform::LinkTransform(double theta, double d, double a, double alpha, char joint_type) :
         theta(theta),
         d(d),
         a(a),
         alpha(alpha),
-        variable(variable) {
-            if (variable == 0) {
-                joint_type = LinkTransform::REVOLUTE;
-                joint_variable_ = theta;
-            } else if (variable == 1) {
-                joint_type = LinkTransform::PRISMATIC;
-                joint_variable_ = d;
-            } else if (variable == 2) {
-                joint_type = LinkTransform::PRISMATIC;
-                joint_variable_ = a;
-            } else if (variable == 3) {
-                joint_type = LinkTransform::REVOLUTE;
-                joint_variable_ = alpha;
-            } else if (variable == -1) {
-                joint_type = LinkTransform::FIXED;
-            }
-            refresh_matrix();
+        joint_type(joint_type) {
+            double cT = std::cos(theta);
+            double sT = std::sin(theta);
+
+            double cA = std::cos(alpha);
+            double sA = std::sin(alpha);
+
+            Eigen::Matrix<double, 3, 3> R;
+            R <<    cT,    -sT * cA,    sT * sA,
+                    sT,     cT * cA,   -cT * sA,
+                    0,          sA,         cA;
+            
+            Eigen::Matrix<double, 3, 1> t;
+            t <<    a * cT,
+                    a * sT,
+                    d;
+                
+            H.R = R;
+            H.t = t;
+
+            H_.R = R;
+            H_.t = t;
     }
 
     void LinkTransform::update(double joint_variable) {
-        if (variable == -1) {
+        if (joint_type == LinkTransform::FIXED) {
             return;
-        } else if (variable == 0) {
-            theta = joint_variable_ + joint_variable;
-        } else if (variable == 1) {
-            d = joint_variable_ + joint_variable;
-        } else if (variable == 2) {
-            a = joint_variable_ + joint_variable;
-        } else if (variable == 3) {
-            alpha = joint_variable_ + joint_variable;
-        }
+        } else if (joint_type == LinkTransform::REVOLUTE) {
+            double cT = std::cos(joint_variable);
+            double sT = std::sin(joint_variable);
 
-        refresh_matrix();
-    }
-
-    void LinkTransform::refresh_matrix() {
-        double cT = std::cos(theta);
-        double sT = std::sin(theta);
-
-        double cA = std::cos(alpha);
-        double sA = std::sin(alpha);
-
-        Eigen::Matrix<double, 3, 3> R;
-        R <<    cT,    -sT * cA,    sT * sA,
-                sT,     cT * cA,   -cT * sA,
-                0,          sA,         cA;
-        
-        Eigen::Matrix<double, 3, 1> t;
-        t <<    a * cT,
-                a * sT,
-                d;
+            Eigen::Matrix<double, 3, 3> rot;
+            rot <<  cT,     -sT,    0,
+                    sT,      cT,    0,
+                    0,        0,    1;
             
-        H.R = R;
-        H.t = t;
+            H.R = H_.R * rot;
+        } else if (joint_type == LinkTransform::PRISMATIC) {
+            Eigen::Vector3d trans;
+            trans << 0, 0, joint_variable;
+            
+            H.t = H_.R * trans + H_.t;
+        }
     }
 
-    void KinematicChain::add_link(double theta, double d, double a, double alpha, char variable) {
+    void KinematicChain::add_link(double theta, double d, double a, double alpha, char joint_type) {
         if (link_transforms.size() < num_links) {
-            link_transforms.emplace_back(theta, d, a, alpha, variable);
-            link_transforms[link_transforms.size() - 1].refresh_matrix();
+            link_transforms.emplace_back(theta, d, a, alpha, joint_type);
         }
     }
 
@@ -120,7 +108,7 @@ namespace kinematics {
         for (std::size_t joint = 0; joint < link_transforms.size(); joint++) {
             char joint_type = link_transforms[joint].joint_type;
 
-            HomogeneousMatrix joint_wrt_0 = get_matrix(joint, 0);
+            HomogeneousMatrix joint_wrt_0 = get_matrix(joint + 1, 0);
             Eigen::Vector3d joint_z_wrt_0 = joint_wrt_0.R.block<3, 1>(0, 2);
 
             if (joint_type == LinkTransform::REVOLUTE) {

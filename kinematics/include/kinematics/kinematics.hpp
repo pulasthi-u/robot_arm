@@ -21,17 +21,16 @@ namespace kinematics {
             static constexpr char PRISMATIC = 1;
             static constexpr char FIXED = 2;
 
-            LinkTransform(double theta, double d, double a, double alpha, char variable);
+            LinkTransform(double theta, double d, double a, double alpha, char joint_type);
 
             void update(double joint_variable);
-            void refresh_matrix();
 
             HomogeneousMatrix H;
             double theta, d, a, alpha;
-            char variable, joint_type;
-
+            char joint_type;
+        
         private:
-            double joint_variable_ = 0;
+            HomogeneousMatrix H_;
     };
 
     class KinematicChain {
