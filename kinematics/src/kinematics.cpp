@@ -21,14 +21,21 @@ namespace kinematics {
         a(a),
         alpha(alpha),
         variable(variable) {
-            if ((variable == 0) || (variable == 3)) {
+            if (variable == 0) {
                 joint_type = LinkTransform::REVOLUTE;
-            } else if ((variable == 1) || (variable == 2)) {
+                joint_variable_ = theta;
+            } else if (variable == 1) {
                 joint_type = LinkTransform::PRISMATIC;
+                joint_variable_ = d;
+            } else if (variable == 2) {
+                joint_type = LinkTransform::PRISMATIC;
+                joint_variable_ = a;
+            } else if (variable == 3) {
+                joint_type = LinkTransform::REVOLUTE;
+                joint_variable_ = alpha;
             } else if (variable == -1) {
                 joint_type = LinkTransform::FIXED;
             }
-
             refresh_matrix();
     }
 
@@ -36,13 +43,13 @@ namespace kinematics {
         if (variable == -1) {
             return;
         } else if (variable == 0) {
-            theta = joint_variable;
+            theta = joint_variable_ + joint_variable;
         } else if (variable == 1) {
-            d = joint_variable;
+            d = joint_variable_ + joint_variable;
         } else if (variable == 2) {
-            a = joint_variable;
+            a = joint_variable_ + joint_variable;
         } else if (variable == 3) {
-            alpha = joint_variable;
+            alpha = joint_variable_ + joint_variable;
         }
 
         refresh_matrix();

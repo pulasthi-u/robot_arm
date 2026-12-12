@@ -29,6 +29,9 @@ namespace kinematics {
             HomogeneousMatrix H;
             double theta, d, a, alpha;
             char variable, joint_type;
+
+        private:
+            double joint_variable_ = 0;
     };
 
     class KinematicChain {
