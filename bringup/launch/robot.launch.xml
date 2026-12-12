@@ -1,0 +1,21 @@
+<launch>
+    <let
+        name="robot_description"
+        value="$(command '$(find-exec xacro) $(find-pkg-share description)/urdf/arm.urdf.xacro')"
+    />
+    
+    <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+        <param name="robot_description" value="$(var robot_description)" />
+    </node>
+
+    <node pkg="controller_manager" exec="ros2_control_node">
+        <param from="$(find-pkg-share bringup)/config/ee_controller.yaml" />
+        <param name="robot_description" value="$(var robot_description)" />
+    </node>
+
+    <node pkg="controller_manager" exec="spawner" args="joint_state_broadcaster" />
+
+    <node pkg="controller_manager" exec="spawner" args="ee_controller" />
+
+    <node pkg="rviz2" exec="rviz2" output="screen" />
+</launch>
