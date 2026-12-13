@@ -6,8 +6,13 @@
 namespace kinematics {
     class HomogeneousMatrix {
         public:
+            static constexpr double epsilon = 1e-6;
+
             HomogeneousMatrix() : R(Eigen::Matrix<double, 3, 3>::Identity()), t(Eigen::Matrix<double, 3, 1>::Zero()) {};
             HomogeneousMatrix(const Eigen::Matrix<double, 3, 3>& R, const Eigen::Matrix<double, 3, 1>& t);
+
+            Eigen::VectorXd get_pose();
+            Eigen::Vector3d get_rpy();
 
             HomogeneousMatrix operator*(const HomogeneousMatrix& H) const;
 
@@ -43,6 +48,8 @@ namespace kinematics {
             void update_transforms(std::vector<double> joint_variables);
 
             Eigen::Matrix<double, 6, Eigen::Dynamic> get_jacobian();
+
+            Eigen::VectorXd get_velocity(Eigen::VectorXd joint_velocities);
             Eigen::VectorXd joint_velocities_for(Eigen::VectorXd twist);
 
             std::size_t num_links;

@@ -15,6 +15,39 @@ namespace kinematics {
         return HomogeneousMatrix(rotation, translation);
     };
 
+    Eigen::Vector3d HomogeneousMatrix::get_rpy() {
+        const double hyp = std::hypot(R(0, 0), R(1, 0));
+
+        double r = 0;
+        double p = 0;
+        double y = 0;
+
+        if (hyp > epsilon) {
+            r = std::atan2(R(2, 1), R(2, 2));
+            p = std::atan2(-R(2, 0), hyp);
+            y = std::atan2(R(1, 0), R(0, 0));
+        } else {
+            r = (R(2, 0) < 0.0) ? std::atan2(R(0, 1), R(1, 1)) : -std::atan2(R(0, 1), R(1, 1));
+            p = std::atan2(-R(2, 0), hyp);
+        }
+
+        Eigen::Vector3d rpy;
+        rpy << r, p, y;
+
+        return rpy;
+    }
+
+    Eigen::VectorXd HomogeneousMatrix::get_pose() {
+        Eigen::Vector<double, 6> pose;
+
+        pose.block<3, 1>(0, 0) = t;
+        
+        Eigen::Vector3d rpy = get_rpy();
+        pose.block<3, 1>(3, 0) = rpy;
+
+        return pose;
+    }
+
     LinkTransform::LinkTransform(double theta, double d, double a, double alpha, char joint_type) :
         theta(theta),
         d(d),
@@ -127,6 +160,10 @@ namespace kinematics {
         }
 
         return J;
+    }
+
+    Eigen::VectorXd KinematicChain::get_velocity(Eigen::VectorXd joint_velocities) {
+        return get_jacobian() * joint_velocities;
     }
 
     Eigen::VectorXd KinematicChain::joint_velocities_for(Eigen::VectorXd twist) {
