@@ -1,6 +1,8 @@
 #include <memory>
 #include <string>
 #include <Eigen/Dense>
+#include <cmath>
+#include <array>
 #include "ee_controller/ee_controller.hpp"
 
 void to_twist(const Eigen::VectorXd& v, geometry_msgs::msg::Twist& t) {
@@ -55,6 +57,16 @@ namespace ee_controller {
         );
         rt_ee_state_pub_ = std::make_unique<realtime_tools::RealtimePublisher<interfaces::msg::Kinematics>>(ee_state_pub_);
 
+        ee_vel_sub_ = get_node()->create_subscription<interfaces::msg::VelocityPolynomial>(
+            "/ee_target_velocity",
+            rclcpp::SensorDataQoS(),
+            [this](const interfaces::msg::VelocityPolynomial::SharedPtr msg) {
+                RCLCPP_INFO(get_node()->get_logger(), "got a vel cmd on this topic");
+                ee_vel_buf_.writeFromNonRT(*msg);
+                last_time_ = 0;
+            }
+        );
+
         return controller_interface::CallbackReturn::SUCCESS;
     };
 
@@ -94,7 +106,6 @@ namespace ee_controller {
         position_of_joint_.resize(num_interfaces / 2, 0);
         velocity_of_joint_.resize(num_interfaces / 2, 0);
 
-
         for (std::size_t i = 0; i < num_interfaces; i++) {
             const auto& state_interface = state_interfaces_[i];
 
@@ -133,15 +144,41 @@ namespace ee_controller {
         Eigen::VectorXd p0 = P0.get_pose();
         Eigen::VectorXd v0 = chain_.get_velocity(v0_j);
 
-        if (time.seconds() - last_time_ > 4) {
-            last_time_ = time.seconds();
-            multiplier_ *= -1;
-            RCLCPP_INFO(get_node()->get_logger(), "flipping");
-        }
+        // if (time.seconds() - last_time_ > 3) {
+        //     last_time_ = time.seconds();
+        //     multiplier_ *= -1;
+        //     RCLCPP_INFO(get_node()->get_logger(), "flipping");
+        // }
 
         Eigen::VectorXd v(6);
-        v << 0.0, 0.05, 0.0, 0.0, 0, 0.05;
-        v = v * multiplier_;
+        // v << 0.0, 0.0, 0.06, 0.0, 0, 0.0;
+        // v = v * multiplier_;
+    
+        const auto* msg = ee_vel_buf_.readFromRT();
+        if (msg != nullptr) {
+            if (last_time_ == 0) {
+                last_time_ = time.seconds();     
+            }
+            
+            const double t = time.seconds() - last_time_;
+            
+            if (t < msg->end_time) {
+                RCLCPP_INFO(get_node()->get_logger(), "time is %.4f < %.4f", t, msg->end_time);
+                Eigen::Matrix<double, 6, 5> M;
+                M << 5*msg->v_x.a, 4*msg->v_x.b, 3*msg->v_x.c, 2*msg->v_x.d, msg->v_x.e,
+                     5*msg->v_y.a, 4*msg->v_y.b, 3*msg->v_y.c, 2*msg->v_y.d, msg->v_y.e,
+                     5*msg->v_z.a, 4*msg->v_z.b, 3*msg->v_z.c, 2*msg->v_z.d, msg->v_z.e,
+                     5*msg->w_x.a, 4*msg->w_x.b, 3*msg->w_x.c, 2*msg->w_x.d, msg->w_x.e,
+                     5*msg->w_y.a, 4*msg->w_y.b, 3*msg->w_y.c, 2*msg->w_y.d, msg->w_y.e,
+                     5*msg->w_z.a, 4*msg->w_z.b, 3*msg->w_z.c, 2*msg->w_z.d, msg->w_z.e;
+                Eigen::Matrix<double, 5, 1> T;
+                T << std::pow(t, 4), std::pow(t, 3), std::pow(t, 2), t, 1;
+
+                v = M * T;
+            } else {
+                v << 0.0, 0.0, 0.0, 0.0, 0, 0.0;
+            }
+        }
 
         Eigen::VectorXd q = chain_.joint_velocities_for(v);
         

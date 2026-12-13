@@ -35,6 +35,8 @@ namespace planner {
                 set_quintic(ee_velocity.w_y, coefficients, 4);
                 set_quintic(ee_velocity.w_z, coefficients, 5);
 
+                ee_velocity.end_time = tf;
+
                 velocity_pub_->publish(ee_velocity);
 
                 response->success = true;
@@ -64,6 +66,8 @@ namespace planner {
         const geometry_msgs::msg::Twist pf = desired.target_pose;
         const geometry_msgs::msg::Twist vf = desired.target_velocity;
         const geometry_msgs::msg::Twist af = desired.target_acceleration;
+
+        RCLCPP_INFO(this->get_logger(), "asked to go from %.4f, %.4f, %.4f to %.4f, %.4f, %.4f", pi_.linear.x, pi_.linear.y, pi_.linear.z, pf.linear.x, pf.linear.y, pf.linear.z);
 
         Eigen::Matrix<double, 6, 6> Y;
         Y << pi_.linear.x, pi_.linear.y, pi_.linear.z, pi_.angular.x, pi_.angular.y, pi_.angular.z,
@@ -102,3 +106,22 @@ int main(int argc, char * argv[]) {
     
     return 0;
 }
+
+// {
+//     start_time: 1,
+//     end_time: 1500,
+//     desired: {
+//         target_pose: {
+//             linear: { x: 2, y: 3, z: 0 },
+//             angular: { x: 0, y: 0, z: 0 }
+//         },
+//         target_velocity: {
+//             linear: { x: 0, y: 0, z: 0 },
+//             angular: { x: 0, y: 0, z: 0 }
+//         },
+//         target_acceleration: {
+//             linear: { x: 0, y: 0, z: 0 },
+//             angular: { x: 0, y: 0, z: 0 }
+//         }
+//     }
+// }

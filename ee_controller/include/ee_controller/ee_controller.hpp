@@ -7,8 +7,11 @@
 // #include "hardware_interface/loaned_state_interface.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "realtime_tools/realtime_publisher.hpp"
+#include "realtime_tools/realtime_buffer.hpp"
 #include "kinematics/kinematics.hpp"
 #include "interfaces/msg/kinematics.hpp"
+#include "interfaces/msg/velocity_polynomial.hpp"
+#include "interfaces/msg/quintic.hpp"
 
 namespace ee_controller {
     class EEController : public controller_interface::ControllerInterface {
@@ -39,11 +42,14 @@ namespace ee_controller {
             std::vector<std::size_t> position_of_joint_;
             std::vector<std::size_t> velocity_of_joint_;
             
-            double last_time_;
+            double last_time_ = 0;
             double multiplier_ = 1;
 
             rclcpp::Publisher<interfaces::msg::Kinematics>::SharedPtr ee_state_pub_;
             std::unique_ptr<realtime_tools::RealtimePublisher<interfaces::msg::Kinematics>> rt_ee_state_pub_;
+            
+            rclcpp::Subscription<interfaces::msg::VelocityPolynomial>::SharedPtr ee_vel_sub_;
+            realtime_tools::RealtimeBuffer<interfaces::msg::VelocityPolynomial> ee_vel_buf_;
     };
 }; // namespace ee_controller
 
