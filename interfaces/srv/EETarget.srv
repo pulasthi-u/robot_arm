@@ -1,6 +1,5 @@
-float64 time
-geometry_msgs/Twist target_pose
-geometry_msgs/Twist target_velocity
-geometry_msgs/Twist target_acceleration
+float64 start_time
+float64 end_time
+interfaces/Kinematics desired
 ---
 bool success

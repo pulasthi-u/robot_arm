@@ -12,7 +12,11 @@ find_package(geometry_msgs REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
-  "srv/EETarget.srv" DEPENDENCIES geometry_msgs
+  "msg/Kinematics.msg"
+  "msg/Quintic.msg"
+  "msg/VelocityPolynomial.msg"
+  "srv/EETarget.srv"
+  DEPENDENCIES geometry_msgs
 )
 
 ament_export_dependencies(rosidl_default_runtime)
