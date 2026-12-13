@@ -3,7 +3,7 @@
 #include <Eigen/Dense>
 #include "ee_controller/ee_controller.hpp"
 
-void to_twist(const Eigen::VectorXd& v, const geometry_msgs::msg:Twist& t) {
+void to_twist(const Eigen::VectorXd& v, geometry_msgs::msg::Twist& t) {
     t.linear.x = v(0); t.angular.x = v(3);
     t.linear.y = v(1); t.angular.y = v(4);
     t.linear.z = v(2); t.angular.z = v(5);
