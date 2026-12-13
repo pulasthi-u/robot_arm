@@ -4,8 +4,11 @@
 #include <string>
 
 #include "controller_interface/controller_interface.hpp"
+// #include "hardware_interface/loaned_state_interface.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "realtime_tools/realtime_publisher.hpp"
 #include "kinematics/kinematics.hpp"
+#include "interfaces/msg/kinematics.hpp"
 
 namespace ee_controller {
     class EEController : public controller_interface::ControllerInterface {
@@ -32,9 +35,15 @@ namespace ee_controller {
             std::vector<double> as_;
             std::vector<double> alphas_;
             std::vector<int64_t> vars_;
+
+            std::vector<std::size_t> position_of_joint_;
+            std::vector<std::size_t> velocity_of_joint_;
             
             double last_time_;
             double multiplier_ = 1;
+
+            rclcpp::Publisher<interfaces::msg::Kinematics>::SharedPtr ee_state_pub_;
+            std::unique_ptr<realtime_tools::RealtimePublisher<interfaces::msg::Kinematics>> rt_ee_state_pub_;
     };
 }; // namespace ee_controller
 

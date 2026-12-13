@@ -3,6 +3,12 @@
 #include <Eigen/Dense>
 #include "ee_controller/ee_controller.hpp"
 
+void to_twist(const Eigen::VectorXd& v, const geometry_msgs::msg:Twist& t) {
+    t.linear.x = v(0); t.angular.x = v(3);
+    t.linear.y = v(1); t.angular.y = v(4);
+    t.linear.z = v(2); t.angular.z = v(5);
+}
+
 namespace ee_controller {
     EEController::EEController() :
         controller_interface::ControllerInterface(),
@@ -44,6 +50,11 @@ namespace ee_controller {
             );
         }
 
+        ee_state_pub_ = get_node()->create_publisher<interfaces::msg::Kinematics>(
+            "/ee_state", 10
+        );
+        rt_ee_state_pub_ = std::make_unique<realtime_tools::RealtimePublisher<interfaces::msg::Kinematics>>(ee_state_pub_);
+
         return controller_interface::CallbackReturn::SUCCESS;
     };
 
@@ -56,6 +67,7 @@ namespace ee_controller {
         for (std::size_t i = 0; i < 6; i++) {
             const auto &joint_name = joint_names_[i];
             config.names.push_back(joint_name + "/position");
+            config.names.push_back(joint_name + "/velocity");
         };
 
         return config;
@@ -70,7 +82,6 @@ namespace ee_controller {
         for (std::size_t i = 0; i < 6; i++) {
             const auto &joint_name = joint_names_[i];
             config.names.push_back(joint_name + "/velocity");
-            // RCLCPP_INFO(get_node()->get_logger(), "added %s/velocity", joint_name.c_str());
         };
 
         return config;
@@ -79,9 +90,26 @@ namespace ee_controller {
     controller_interface::CallbackReturn EEController::on_activate(const rclcpp_lifecycle::State& previous_state) {
         (void)previous_state;
 
-        for (std::size_t i = 0; i < 6; i++) {
-            RCLCPP_INFO(get_node()->get_logger(), "state of %s is %.4f", joint_names_[i].c_str(), state_interfaces_[i].get_value());
-            chain_.link_transforms[i].update(state_interfaces_[i].get_value());
+        std::size_t num_interfaces = state_interfaces_.size();
+        position_of_joint_.resize(num_interfaces / 2, 0);
+        velocity_of_joint_.resize(num_interfaces / 2, 0);
+
+
+        for (std::size_t i = 0; i < num_interfaces; i++) {
+            const auto& state_interface = state_interfaces_[i];
+
+            const std::string& joint_name = state_interface.get_name();
+            const std::string& interface_name = state_interface.get_interface_name();
+
+            std::size_t index = static_cast<std::size_t>(joint_name[5] - '0' - 1);
+            
+            if (interface_name == "position") {
+                position_of_joint_[index] = i;
+                RCLCPP_INFO(get_node()->get_logger(), "pos if of %s is at idx %d", joint_name.c_str(), (int)i);
+            } else if (interface_name == "velocity") {
+                velocity_of_joint_[index] = i;
+                RCLCPP_INFO(get_node()->get_logger(), "vel if of %s is at idx %d", joint_name.c_str(), (int)i);
+            }
         }
 
         return controller_interface::CallbackReturn::SUCCESS;        
@@ -94,17 +122,25 @@ namespace ee_controller {
         (void)period;
         const double max_vel = 0.5;
 
+        Eigen::VectorXd v0_j(6);
+
         for (std::size_t i = 0; i < 6; i++) {
-            chain_.link_transforms[i].update(state_interfaces_[i].get_value());
+            chain_.link_transforms[i].update(state_interfaces_[position_of_joint_[i]].get_value());
+            v0_j(i) = state_interfaces_[velocity_of_joint_[i]].get_value();
         }
 
-        if (time.seconds() - last_time_ > 3) {
+        kinematics::HomogeneousMatrix P0 = chain_.get_matrix(6, 0);
+        Eigen::VectorXd p0 = P0.get_pose();
+        Eigen::VectorXd v0 = chain_.get_velocity(v0_j);
+
+        if (time.seconds() - last_time_ > 4) {
             last_time_ = time.seconds();
             multiplier_ *= -1;
             RCLCPP_INFO(get_node()->get_logger(), "flipping");
         }
+
         Eigen::VectorXd v(6);
-        v << 0.05, 0.00, 0.05, 0.1, 0, 0.0;
+        v << 0.0, 0.05, 0.0, 0.0, 0, 0.05;
         v = v * multiplier_;
 
         Eigen::VectorXd q = chain_.joint_velocities_for(v);
@@ -114,6 +150,25 @@ namespace ee_controller {
             double val = std::clamp(q(i), -max_vel, max_vel);
             command_interfaces_[j].set_value(val);
             j++;
+        }
+
+        if (rt_ee_state_pub_) {
+            interfaces::msg::Kinematics ee_state;
+
+            geometry_msgs::msg::Twist p_twist;
+            to_twist(p0, p_twist);
+            ee_state.target_pose = p_twist;
+            
+            geometry_msgs::msg::Twist v_twist;
+            to_twist(v0, v_twist);
+            ee_state.target_velocity = v_twist;
+
+            // For now publish current acceleration as 0
+            geometry_msgs::msg::Twist a_twist;
+            to_twist(Eigen::Matrix<double, 6, 1>::Zero(), a_twist);
+            ee_state.target_acceleration = a_twist;
+            
+            rt_ee_state_pub_->tryPublish(ee_state);
         }
 
         return controller_interface::return_type::OK;
