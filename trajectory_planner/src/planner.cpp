@@ -74,16 +74,16 @@ namespace planner {
               af.linear.x, af.linear.y,  af.linear.z,  af.angular.x,  af.angular.y,   af.angular.z;
 
         const std::array<double, 4> t_pwr = {
-            std::pow(t, 5), std::pow(y, 4), std::pow(t, 3), std::pow(t, 2)
+            std::pow(t, 5), std::pow(t, 4), std::pow(t, 3), std::pow(t, 2)
         };
 
         Eigen::Matrix<double, 6, 6> A;
-        A <<        0,           0,            0,            0,      0,     1,
-             t_pwr[0],    t_pwr[1],     t_pwr[2],     t_pwr[3],      t,     1,
-                    0,           0,            0,            0,      0,     1,
-                    0,  5*t_pwr[1],   4*t_pwr[2],   3*t_pwr[3],    2*t,     1, 
-                    0,           0,            0,            0,      0,     2,
-                    0,           0,  20*t_pwr[2],  12*t_pwr[3],    6*t,     2;
+        A <<           0,              0,            0,            0,   0,  1,
+                t_pwr[0],       t_pwr[1],     t_pwr[2],     t_pwr[3],   t,  1,
+                       0,              0,            0,            0,   1,  0,
+              5*t_pwr[1],     4*t_pwr[2],   3*t_pwr[3],          2*t,   1,  0,
+                       0,              0,            0,            2,   0,  0,
+             20*t_pwr[2],    12*t_pwr[3],          6*t,            2,   0,  0;
 
         Eigen::Matrix<double, 6, 6> X;
         X = A.partialPivLu().solve(Y);
@@ -99,22 +99,3 @@ int main(int argc, char * argv[]) {
     
     return 0;
 }
-
-// {
-//     start_time: 1,
-//     end_time: 1500,
-//     desired: {
-//         target_pose: {
-//             linear: { x: 2, y: 3, z: 0 },
-//             angular: { x: 0, y: 0, z: 0 }
-//         },
-//         target_velocity: {
-//             linear: { x: 0, y: 0, z: 0 },
-//             angular: { x: 0, y: 0, z: 0 }
-//         },
-//         target_acceleration: {
-//             linear: { x: 0, y: 0, z: 0 },
-//             angular: { x: 0, y: 0, z: 0 }
-//         }
-//     }
-// }
