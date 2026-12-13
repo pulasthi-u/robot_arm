@@ -163,7 +163,7 @@ namespace ee_controller {
             const double t = time.seconds() - last_time_;
             
             if (t < msg->duration) {
-                RCLCPP_INFO(get_node()->get_logger(), "time is %.4f < %.4f", t, msg->end_time);
+                RCLCPP_INFO(get_node()->get_logger(), "t is lt duration");
                 Eigen::Matrix<double, 6, 5> M;
                 M << 5*msg->v_x.a, 4*msg->v_x.b, 3*msg->v_x.c, 2*msg->v_x.d, msg->v_x.e,
                      5*msg->v_y.a, 4*msg->v_y.b, 3*msg->v_y.c, 2*msg->v_y.d, msg->v_y.e,
