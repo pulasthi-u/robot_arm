@@ -157,12 +157,12 @@ namespace ee_controller {
         const auto* msg = ee_vel_buf_.readFromRT();
         if (msg != nullptr) {
             if (last_time_ == 0) {
-                last_time_ = time.seconds();     
+                last_time_ = time.seconds();
             }
             
             const double t = time.seconds() - last_time_;
             
-            if (t < msg->end_time) {
+            if (t < msg->duration) {
                 RCLCPP_INFO(get_node()->get_logger(), "time is %.4f < %.4f", t, msg->end_time);
                 Eigen::Matrix<double, 6, 5> M;
                 M << 5*msg->v_x.a, 4*msg->v_x.b, 3*msg->v_x.c, 2*msg->v_x.d, msg->v_x.e,

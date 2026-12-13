@@ -15,10 +15,7 @@ namespace planner {
         public:
             Planner();
 
-            Eigen::Matrix<double, 6, 6> compute_trajectory(
-                double ti, double tf,
-                const interfaces::msg::Kinematics& desired
-            );
+            Eigen::Matrix<double, 6, 6> compute_trajectory(double t, const interfaces::msg::Kinematics& desired);
 
         private:
             rclcpp::Service<interfaces::srv::EETarget>::SharedPtr server_;

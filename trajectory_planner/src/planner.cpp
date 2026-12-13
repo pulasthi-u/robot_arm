@@ -19,12 +19,11 @@ namespace planner {
                 const std::shared_ptr<interfaces::srv::EETarget::Request> request,
                 const std::shared_ptr<interfaces::srv::EETarget::Response> response
             ) {
-                const double& ti = request->start_time;
-                const double& tf = request->end_time;
-
+                const double& t = request->duration;
+            
                 const auto& desired = request->desired;
 
-                Eigen::Matrix<double, 6, 6> coefficients = this->compute_trajectory(ti, tf, desired);
+                Eigen::Matrix<double, 6, 6> coefficients = this->compute_trajectory(t, desired);
 
                 interfaces::msg::VelocityPolynomial ee_velocity;
                 
@@ -35,7 +34,7 @@ namespace planner {
                 set_quintic(ee_velocity.w_y, coefficients, 4);
                 set_quintic(ee_velocity.w_z, coefficients, 5);
 
-                ee_velocity.end_time = tf;
+                ee_velocity.duration = t;
 
                 velocity_pub_->publish(ee_velocity);
 
@@ -59,10 +58,7 @@ namespace planner {
         );
     }
 
-    Eigen::Matrix<double, 6, 6> Planner::compute_trajectory(
-        double ti, double tf,
-        const interfaces::msg::Kinematics& desired
-    ) {
+    Eigen::Matrix<double, 6, 6> Planner::compute_trajectory(double t, const interfaces::msg::Kinematics& desired) {
         const geometry_msgs::msg::Twist pf = desired.target_pose;
         const geometry_msgs::msg::Twist vf = desired.target_velocity;
         const geometry_msgs::msg::Twist af = desired.target_acceleration;
@@ -77,20 +73,17 @@ namespace planner {
              ai_.linear.x, ai_.linear.y, ai_.linear.z, ai_.angular.x, ai_.angular.y, ai_.angular.z,
               af.linear.x, af.linear.y,  af.linear.z,  af.angular.x,  af.angular.y,   af.angular.z;
 
-        const std::array<double, 4> ti_pwr = {
-            std::pow(ti, 5), std::pow(ti, 4), std::pow(ti, 3), std::pow(ti, 2)
-        };
-        const std::array<double, 4> tf_pwr = {
-            std::pow(tf, 5), std::pow(tf, 4), std::pow(tf, 3), std::pow(tf, 2)
+        const std::array<double, 4> t_pwr = {
+            std::pow(t, 5), std::pow(y, 4), std::pow(t, 3), std::pow(t, 2)
         };
 
         Eigen::Matrix<double, 6, 6> A;
-        A << ti_pwr[0],   ti_pwr[1],    ti_pwr[2],    ti_pwr[3],   ti, 1,
-             tf_pwr[0],   tf_pwr[1],    tf_pwr[2],    tf_pwr[3],   tf, 1,
-                     0, 5*ti_pwr[1],  4*ti_pwr[2],  3*ti_pwr[3], 2*ti, 1,
-                     0, 5*tf_pwr[1],  4*tf_pwr[2],  3*tf_pwr[3], 2*tf, 1, 
-                     0,           0, 20*ti_pwr[2], 12*ti_pwr[3], 6*ti, 2,
-                     0,           0, 20*tf_pwr[2], 12*tf_pwr[3], 6*tf, 2;
+        A <<        0,           0,            0,            0,      0,     1,
+             t_pwr[0],    t_pwr[1],     t_pwr[2],     t_pwr[3],      t,     1,
+                    0,           0,            0,            0,      0,     1,
+                    0,  5*t_pwr[1],   4*t_pwr[2],   3*t_pwr[3],    2*t,     1, 
+                    0,           0,            0,            0,      0,     2,
+                    0,           0,  20*t_pwr[2],  12*t_pwr[3],    6*t,     2;
 
         Eigen::Matrix<double, 6, 6> X;
         X = A.partialPivLu().solve(Y);
