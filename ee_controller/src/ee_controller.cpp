@@ -129,7 +129,6 @@ namespace ee_controller {
     controller_interface::return_type EEController::update(const rclcpp::Time& time, const rclcpp::Duration& period) {
         // Evaluate what the EE's velocity should be at this time step, compute required joint velocities to achieve it, and command it.
         // Provide feedback to topic maybe?
-        (void)time;
         (void)period;
         const double max_vel = 0.5;
 
@@ -163,7 +162,6 @@ namespace ee_controller {
             const double t = time.seconds() - last_time_;
             
             if (t < msg->duration) {
-                RCLCPP_INFO(get_node()->get_logger(), "t is lt duration");
                 Eigen::Matrix<double, 6, 5> M;
                 M << 5*msg->v_x.a, 4*msg->v_x.b, 3*msg->v_x.c, 2*msg->v_x.d, msg->v_x.e,
                      5*msg->v_y.a, 4*msg->v_y.b, 3*msg->v_y.c, 2*msg->v_y.d, msg->v_y.e,
