@@ -63,7 +63,7 @@ namespace ee_controller {
             [this](const interfaces::msg::VelocityPolynomial::SharedPtr msg) {
                 RCLCPP_INFO(get_node()->get_logger(), "got a vel cmd on this topic");
                 ee_vel_buf_.writeFromNonRT(*msg);
-                last_time_ = 0;
+                last_cmd_time_ = 0;
             }
         );
 
@@ -143,23 +143,15 @@ namespace ee_controller {
         Eigen::VectorXd p0 = P0.get_pose();
         Eigen::VectorXd v0 = chain_.get_velocity(v0_j);
 
-        // if (time.seconds() - last_time_ > 3) {
-        //     last_time_ = time.seconds();
-        //     multiplier_ *= -1;
-        //     RCLCPP_INFO(get_node()->get_logger(), "flipping");
-        // }
-
         Eigen::VectorXd v(6);
-        // v << 0.0, 0.0, 0.06, 0.0, 0, 0.0;
-        // v = v * multiplier_;
     
         const auto* msg = ee_vel_buf_.readFromRT();
         if (msg != nullptr) {
-            if (last_time_ == 0) {
-                last_time_ = time.seconds();
+            if (last_cmd_time_ == 0) {
+                last_cmd_time_ = time.seconds();
             }
             
-            const double t = time.seconds() - last_time_;
+            const double t = time.seconds() - last_cmd_time_;
             
             if (t < msg->duration) {
                 Eigen::Matrix<double, 6, 5> M;

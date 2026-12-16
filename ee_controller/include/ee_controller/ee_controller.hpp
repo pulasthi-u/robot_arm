@@ -42,8 +42,7 @@ namespace ee_controller {
             std::vector<std::size_t> position_of_joint_;
             std::vector<std::size_t> velocity_of_joint_;
             
-            double last_time_ = 0;
-            double multiplier_ = 1;
+            double last_cmd_time_ = 0;
 
             rclcpp::Publisher<interfaces::msg::Kinematics>::SharedPtr ee_state_pub_;
             std::unique_ptr<realtime_tools::RealtimePublisher<interfaces::msg::Kinematics>> rt_ee_state_pub_;
