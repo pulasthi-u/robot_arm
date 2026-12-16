@@ -17,5 +17,7 @@
 
     <node pkg="controller_manager" exec="spawner" args="ee_controller" />
 
+    <node pkg="trajectory_planner" exec="planner" output="screen" />
+
     <node pkg="rviz2" exec="rviz2" output="screen" />
 </launch>
