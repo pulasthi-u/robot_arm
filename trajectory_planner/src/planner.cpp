@@ -63,7 +63,7 @@ namespace planner {
         const geometry_msgs::msg::Twist vf = desired.target_velocity;
         const geometry_msgs::msg::Twist af = desired.target_acceleration;
 
-        RCLCPP_INFO(this->get_logger(), "asked to go from %.4f, %.4f, %.4f to %.4f, %.4f, %.4f", pi_.linear.x, pi_.linear.y, pi_.linear.z, pf.linear.x, pf.linear.y, pf.linear.z);
+        RCLCPP_INFO(this->get_logger(), "asked to go from \n xyz (%.4f, %.4f, %.4f) -> (%.4f, %.4f, %.4f) and \n rpy (%.4f, %.4f, %.4f) to (%.4f, %.4f, %.4f)", pi_.linear.x, pi_.linear.y, pi_.linear.z, pf.linear.x, pf.linear.y, pf.linear.z, pi_.angular.x, pi_.angular.y, pi_.angular.z, pf.angular.x, pf.angular.y, pf.angular.z);
 
         Eigen::Matrix<double, 6, 6> Y;
         Y << pi_.linear.x, pi_.linear.y, pi_.linear.z, pi_.angular.x, pi_.angular.y, pi_.angular.z,
