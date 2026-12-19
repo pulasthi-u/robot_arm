@@ -125,7 +125,7 @@ class KinematicChain:
             joint_variable = joint_variables[i]
             self.link_transforms[i].update(joint_variable)
 
-    def get_jacobian(self):
+    def get_ee_jacobian(self):
         J = []
 
         end_wrt_0 = self.get_matrix(len(self.link_transforms), 0)
@@ -161,7 +161,7 @@ class KinematicChain:
         return np.hstack(J)
 
     def joint_velocities_for(self, translational_velocity, angular_velocity):
-        J = self.get_jacobian()
+        J = self.get_ee_jacobian()
 
         v = np.vstack([translational_velocity, angular_velocity])
 
