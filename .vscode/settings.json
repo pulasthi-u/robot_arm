@@ -1,3 +1,3 @@
 {
-    "cmake.sourceDirectory": "/wsl.localhost/Ubuntu-22.04/home/pulasthi/robotarm_ws/src/ee_controller"
+    "cmake.sourceDirectory": "/wsl.localhost/Ubuntu-22.04/home/pulasthi/robotarm_ws/src/task_space_controller"
 }
