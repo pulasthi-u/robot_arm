@@ -2,8 +2,8 @@
     duration: 10,
     desired: {
         target_pose: {
-            linear: { x: 0.7, y: 0.2, z: 0.5 },
-            angular: { x: 0, y: -1.57, z: 0 }
+            linear: { x: -0.6, y: 0.5, z: 0.5 },
+            angular: { x: 0, y: 0, z: 0 }
         },
         target_velocity: {
             linear: { x: 0, y: 0, z: 0 },
