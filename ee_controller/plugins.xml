@@ -1,9 +1,0 @@
-<library path="ee_controller">
-  <class name="ee_controller/EEController"
-         type="ee_controller::EEController"
-         base_class_type="controller_interface::ControllerInterface">
-    <description>
-      End-effector Jacobian velocity controller.
-    </description>
-  </class>
-</library>
