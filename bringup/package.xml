@@ -11,7 +11,7 @@
 
   <exec_depend>description</exec_depend>
   <exec_depend>xacro</exec_depend>
-  <exec_depend>ee_controller</exec_depend>
+  <exec_depend>task_space_controller</exec_depend>
   <exec_depend>controller_manager</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
