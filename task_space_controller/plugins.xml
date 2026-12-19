@@ -1,0 +1,9 @@
+<library path="task_space_controller">
+  <class name="task_space_controller/TaskSpaceController"
+         type="task_space_controller::TaskSpaceController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>
+      End-effector Jacobian velocity controller.
+    </description>
+  </class>
+</library>
