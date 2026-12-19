@@ -47,9 +47,9 @@ namespace kinematics {
             
             void update_transforms(std::vector<double> joint_variables);
 
-            Eigen::Matrix<double, 6, Eigen::Dynamic> get_jacobian();
+            Eigen::Matrix<double, 6, Eigen::Dynamic> get_ee_jacobian();
 
-            Eigen::VectorXd get_velocity(Eigen::VectorXd joint_velocities);
+            Eigen::VectorXd get_ee_velocity(Eigen::VectorXd joint_velocities);
             Eigen::VectorXd joint_velocities_for(Eigen::VectorXd twist);
 
             std::size_t num_links;

@@ -131,7 +131,7 @@ namespace kinematics {
         }
     }
 
-    Eigen::Matrix<double, 6, Eigen::Dynamic> KinematicChain::get_jacobian() {
+    Eigen::Matrix<double, 6, Eigen::Dynamic> KinematicChain::get_ee_jacobian() {
         int cols = link_transforms.size();
         Eigen::Matrix<double, 6, Eigen::Dynamic> J(6, cols);
         J.setZero();
@@ -162,12 +162,12 @@ namespace kinematics {
         return J;
     }
 
-    Eigen::VectorXd KinematicChain::get_velocity(Eigen::VectorXd joint_velocities) {
-        return get_jacobian() * joint_velocities;
+    Eigen::VectorXd KinematicChain::get_ee_velocity(Eigen::VectorXd joint_velocities) {
+        return get_ee_jacobian() * joint_velocities;
     }
 
     Eigen::VectorXd KinematicChain::joint_velocities_for(Eigen::VectorXd twist) {
-        Eigen::Matrix<double, 6, Eigen::Dynamic> J = get_jacobian();
+        Eigen::Matrix<double, 6, Eigen::Dynamic> J = get_ee_jacobian();
         return J.colPivHouseholderQr().solve(twist);
     }
 } // namespace kinematics
