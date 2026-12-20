@@ -5,10 +5,10 @@ controller_manager:
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
-    task_space_controller:
-      type: task_space_controller/TaskSpaceController 
+    ee_controller:
+      type: ee_controller/TaskSpaceController 
 
-task_space_controller:
+ee_controller:
   ros__parameters:
     joints:
       - joint1

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(task_space_controller)
+project(ee_controller)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -18,17 +18,17 @@ find_package(controller_interface REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(Eigen3 REQUIRED)
 
-add_library(task_space_controller SHARED
-  src/task_space_controller.cpp
+add_library(ee_controller SHARED
+  src/ee_controller.cpp
 )
 
-target_include_directories(task_space_controller
+target_include_directories(ee_controller
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
 
-target_link_libraries(task_space_controller
+target_link_libraries(ee_controller
     kinematics::kinematics
     rclcpp::rclcpp
     realtime_tools::realtime_tools
@@ -37,17 +37,17 @@ target_link_libraries(task_space_controller
     pluginlib::pluginlib
 )
 
-target_link_libraries(task_space_controller
+target_link_libraries(ee_controller
     Eigen3::Eigen
 )
 
-ament_target_dependencies(task_space_controller
+ament_target_dependencies(ee_controller
   geometry_msgs
   interfaces
 )
 
 install(
-  TARGETS task_space_controller
+  TARGETS ee_controller
   EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib

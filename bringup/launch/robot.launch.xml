@@ -15,7 +15,7 @@
 
     <node pkg="controller_manager" exec="spawner" args="joint_state_broadcaster" />
 
-    <node pkg="controller_manager" exec="spawner" args="task_space_controller" />
+    <node pkg="controller_manager" exec="spawner" args="ee_controller" />
 
     <node pkg="trajectory_planner" exec="planner" output="screen" />
 

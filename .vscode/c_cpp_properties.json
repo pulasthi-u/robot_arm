@@ -9,7 +9,7 @@
         "/opt/ros/humble/include/**",
         "/home/pulasthi/robotarm_ws/src/joint_space_controller/include/**",
         "/home/pulasthi/robotarm_ws/src/kinematics/include/**",
-        "/home/pulasthi/robotarm_ws/src/task_space_controller/include/**",
+        "/home/pulasthi/robotarm_ws/src/ee_controller/include/**",
         "/usr/include/**"
       ],
       "name": "ros2",
