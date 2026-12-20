@@ -65,9 +65,9 @@ namespace planner {
 
         RCLCPP_INFO(
             this->get_logger(),
-            "asked to go from \n
-            xyz (% .4f, % .4f, % .4f) -> (% .4f, % .4f, % .4f) and \n
-            rpy (% .4f, % .4f, % .4f) -> (% .4f, % .4f, % .4f)",
+            R"(asked to go from
+            xyz (% .4f, % .4f, % .4f) -> (% .4f, % .4f, % .4f) and
+            rpy (% .4f, % .4f, % .4f) -> (% .4f, % .4f, % .4f))",
             pi_.linear.x, pi_.linear.y, pi_.linear.z,
             pf.linear.x, pf.linear.y, pf.linear.z,
             pi_.angular.x, pi_.angular.y, pi_.angular.z,
