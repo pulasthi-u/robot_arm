@@ -14,7 +14,10 @@ void to_twist(const Eigen::VectorXd& v, geometry_msgs::msg::Twist& t) {
 namespace ee_controller {
     EEController::EEController() :
         controller_interface::ControllerInterface(),
-        chain_(6) {};
+        chain_(6),
+        p0_j_(Eigen::VectorXd::Zero(6)),
+        v0_j_(Eigen::VectorXd::Zero(6))
+        {};
     
     controller_interface::CallbackReturn EEController::on_init() {
         joint_names_ = auto_declare<std::vector<std::string>>("joints", {});
@@ -58,16 +61,6 @@ namespace ee_controller {
         setup_publishers();
 
         setup_subscriptions();
-
-        // ee_vel_sub_ = get_node()->create_subscription<interfaces::msg::VelocityPolynomial>(
-        //     "/ee_target_velocity",
-        //     rclcpp::SensorDataQoS(),
-        //     [this](const interfaces::msg::VelocityPolynomial::SharedPtr msg) {
-        //         RCLCPP_INFO(get_node()->get_logger(), "got a vel cmd on this topic");
-        //         ee_vel_buf_.writeFromNonRT(*msg);
-        //         last_cmd_time_ = 0;
-        //     }
-        // );
 
         return controller_interface::CallbackReturn::SUCCESS;
     };
@@ -125,55 +118,15 @@ namespace ee_controller {
     };
 
     controller_interface::return_type EEController::update(const rclcpp::Time& time, const rclcpp::Duration& period) {
-        Eigen::VectorXd p0_j(6);
-        Eigen::VectorXd v0_j(6);
-
         for (std::size_t i = 0; i < 6; i++) {
-            p0_j(i) = state_interfaces_[position_of_joint_[i]].get_value();
-            chain_.link_transforms[i].update(p0_j(i));
-            v0_j(i) = state_interfaces_[velocity_of_joint_[i]].get_value();
+            p0_j_(i) = state_interfaces_[position_of_joint_[i]].get_value();
+            chain_.link_transforms[i].update(p0_j_(i));
+            v0_j_(i) = state_interfaces_[velocity_of_joint_[i]].get_value();
         }
 
         kinematics::HomogeneousMatrix P0 = chain_.get_matrix(6, 0);
         Eigen::VectorXd p0 = P0.get_pose();
-        Eigen::VectorXd v0 = chain_.get_ee_velocity(v0_j);
-
-        // Eigen::VectorXd v(6);
-    
-        // const auto* msg = ee_vel_buf_.readFromRT();
-        // if (msg != nullptr) {
-        //     if (last_cmd_time_ == 0) {
-        //         last_cmd_time_ = time.seconds();
-        //     }
-            
-        //     const double t = time.seconds() - last_cmd_time_;
-            
-        //     if (t < msg->duration) {
-        //         Eigen::Matrix<double, 6, 5> M;
-        //         M << 5*msg->v_x.a, 4*msg->v_x.b, 3*msg->v_x.c, 2*msg->v_x.d, msg->v_x.e,
-        //              5*msg->v_y.a, 4*msg->v_y.b, 3*msg->v_y.c, 2*msg->v_y.d, msg->v_y.e,
-        //              5*msg->v_z.a, 4*msg->v_z.b, 3*msg->v_z.c, 2*msg->v_z.d, msg->v_z.e,
-        //              5*msg->w_x.a, 4*msg->w_x.b, 3*msg->w_x.c, 2*msg->w_x.d, msg->w_x.e,
-        //              5*msg->w_y.a, 4*msg->w_y.b, 3*msg->w_y.c, 2*msg->w_y.d, msg->w_y.e,
-        //              5*msg->w_z.a, 4*msg->w_z.b, 3*msg->w_z.c, 2*msg->w_z.d, msg->w_z.e;
-        //         Eigen::Matrix<double, 5, 1> T;
-        //         T << std::pow(t, 4), std::pow(t, 3), std::pow(t, 2), t, 1;
-
-        //         v = M * T;
-        //     } else {
-        //         v << 0.0, 0.0, 0.0, 0.0, 0, 0.0;
-        //     }
-        // }
-
-        // Eigen::VectorXd q = chain_.joint_velocities_for(v);
-        // Eigen::VectorXd pf_j = p0_j + q * period.seconds();
-        
-        // std::size_t j = 0;
-        // for (Eigen::Index i = 0; i < q.size(); ++i) {
-        //     double val = q(i) + 0.35 * (pf_j(i) - p0_j(i));
-        //     command_interfaces_[j].set_value(val);
-        //     j++;
-        // }
+        Eigen::VectorXd v0 = chain_.get_ee_velocity(v0_j_);
 
         control_loop(time, period);
 
@@ -182,16 +135,16 @@ namespace ee_controller {
 
             geometry_msgs::msg::Twist p_twist;
             to_twist(p0, p_twist);
-            ee_state.target_pose = p_twist;
+            ee_state.pose = p_twist;
             
             geometry_msgs::msg::Twist v_twist;
             to_twist(v0, v_twist);
-            ee_state.target_velocity = v_twist;
+            ee_state.velocity = v_twist;
 
             // For now publish current acceleration as 0
             geometry_msgs::msg::Twist a_twist;
             to_twist(Eigen::Matrix<double, 6, 1>::Zero(), a_twist);
-            ee_state.target_acceleration = a_twist;
+            ee_state.acceleration = a_twist;
             
             rt_ee_state_pub_->tryPublish(ee_state);
         }
@@ -200,7 +153,3 @@ namespace ee_controller {
     };
 
 }; // namespace ee_controller
-
-// #include "pluginlib/class_list_macros.hpp"
-
-// PLUGINLIB_EXPORT_CLASS(ee_controller::EEController, controller_interface::ControllerInterface)

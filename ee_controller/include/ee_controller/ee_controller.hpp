@@ -10,7 +10,7 @@
 #include "kinematics/kinematics.hpp"
 #include "interfaces/msg/kinematics.hpp"
 #include "geometry_msgs/msg/twist.hpp"
-// #include "interfaces/msg/velocity_polynomial.hpp"
+// #include "interfaces/msg/ee_velocity.hpp"
 // #include "interfaces/msg/quintic.hpp"
 
 namespace ee_controller {
@@ -32,7 +32,10 @@ namespace ee_controller {
             virtual void setup_subscriptions() {};
             virtual void setup_publishers() {};
 
-            virtual void control_loop(const rclcpp::Time& time, const rclcpp::Duration& period) {};
+            virtual void control_loop(const rclcpp::Time& time, const rclcpp::Duration& period) {
+                (void)time;
+                (void)period;
+            };
 
             std::vector<std::string> joint_names_;
             
@@ -47,11 +50,13 @@ namespace ee_controller {
 
             kinematics::KinematicChain chain_;
 
+            Eigen::VectorXd p0_j_, v0_j_;
+
             rclcpp::Publisher<interfaces::msg::Kinematics>::SharedPtr ee_state_pub_;
             std::unique_ptr<realtime_tools::RealtimePublisher<interfaces::msg::Kinematics>> rt_ee_state_pub_;
             
-            // rclcpp::Subscription<interfaces::msg::VelocityPolynomial>::SharedPtr ee_vel_sub_;
-            // realtime_tools::RealtimeBuffer<interfaces::msg::VelocityPolynomial> ee_vel_buf_;
+            // rclcpp::Subscription<interfaces::msg::EEVelocity>::SharedPtr ee_vel_sub_;
+            // realtime_tools::RealtimeBuffer<interfaces::msg::EEVelocity> ee_vel_buf_;
     };
 }; // namespace ee_controller
 

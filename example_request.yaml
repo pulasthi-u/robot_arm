@@ -1,15 +1,15 @@
 {
     duration: 10,
     desired: {
-        target_pose: {
+        pose: {
             linear: { x: -0.6, y: 0.5, z: 0.5 },
             angular: { x: 0, y: 0, z: 0 }
         },
-        target_velocity: {
+        velocity: {
             linear: { x: 0, y: 0, z: 0 },
             angular: { x: 0, y: 0, z: 0 }
         },
-        target_acceleration: {
+        acceleration: {
             linear: { x: 0, y: 0, z: 0 },
             angular: { x: 0, y: 0, z: 0 }
         }

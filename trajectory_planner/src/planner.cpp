@@ -25,7 +25,7 @@ namespace planner {
 
                 Eigen::Matrix<double, 6, 6> coefficients = this->compute_trajectory(t, desired);
 
-                interfaces::msg::VelocityPolynomial ee_velocity;
+                interfaces::msg::EEVelocity ee_velocity;
                 
                 set_quintic(ee_velocity.v_x, coefficients, 0);
                 set_quintic(ee_velocity.v_y, coefficients, 1);
@@ -47,21 +47,21 @@ namespace planner {
             rclcpp::SensorDataQoS(),
             [this](const interfaces::msg::Kinematics::SharedPtr msg) {
                 std::lock_guard<std::mutex> lock(lock_);
-                this->pi_ = msg->target_pose;
-                this->vi_ = msg->target_velocity;
-                this->ai_ = msg->target_acceleration;
+                this->pi_ = msg->pose;
+                this->vi_ = msg->velocity;
+                this->ai_ = msg->acceleration;
             }
         );
 
-        velocity_pub_ = this->create_publisher<interfaces::msg::VelocityPolynomial>(
-            "/ee_target_velocity", 10
+        velocity_pub_ = this->create_publisher<interfaces::msg::EEVelocity>(
+            "/target_ee_velocity", 10
         );
     }
 
     Eigen::Matrix<double, 6, 6> Planner::compute_trajectory(double t, const interfaces::msg::Kinematics& desired) {
-        const geometry_msgs::msg::Twist pf = desired.target_pose;
-        const geometry_msgs::msg::Twist vf = desired.target_velocity;
-        const geometry_msgs::msg::Twist af = desired.target_acceleration;
+        const geometry_msgs::msg::Twist pf = desired.pose;
+        const geometry_msgs::msg::Twist vf = desired.velocity;
+        const geometry_msgs::msg::Twist af = desired.acceleration;
 
         RCLCPP_INFO(
             this->get_logger(),

@@ -14,7 +14,8 @@ find_package(rosidl_default_generators REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Kinematics.msg"
   "msg/Quintic.msg"
-  "msg/VelocityPolynomial.msg"
+  "msg/EEVelocity.msg"
+  "msg/JointVelocity.msg"
   "srv/EETarget.srv"
   DEPENDENCIES geometry_msgs
 )

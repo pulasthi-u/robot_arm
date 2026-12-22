@@ -2,10 +2,10 @@
 
 namespace task_space_controller {
     void TaskSpaceController::setup_subscriptions() {
-        ee_vel_sub_ = get_node()->create_subscription<interfaces::msg::VelocityPolynomial>(
-            "/ee_target_velocity",
+        ee_vel_sub_ = get_node()->create_subscription<interfaces::msg::EEVelocity>(
+            "/target_ee_velocity",
             rclcpp::SensorDataQoS(),
-            [this](const interfaces::msg::VelocityPolynomial::SharedPtr msg) {
+            [this](const interfaces::msg::EEVelocity::SharedPtr msg) {
                 RCLCPP_INFO(get_node()->get_logger(), "got a vel cmd on this topic");
                 ee_vel_buf_.writeFromNonRT(*msg);
                 last_cmd_time_ = 0;
@@ -15,7 +15,7 @@ namespace task_space_controller {
 
     void TaskSpaceController::control_loop(const rclcpp::Time& time, const rclcpp::Duration& period) {
         (void)period;
-        
+
         const auto* msg = ee_vel_buf_.readFromRT();
 
         Eigen::VectorXd v(6);
@@ -45,11 +45,11 @@ namespace task_space_controller {
         }
 
         Eigen::VectorXd q = chain_.joint_velocities_for(v);
-        // Eigen::VectorXd pf_j = p0_j + q * period.seconds();
+        Eigen::VectorXd pf_j_ = p0_j_ + q * period.seconds();
         
         std::size_t j = 0;
         for (Eigen::Index i = 0; i < q.size(); ++i) {
-            double val = q(i); /* + 0.35 * (pf_j(i) - p0_j(i)); */
+            double val = q(i) + 0.35 * (pf_j_(i) - p0_j_(i));
             command_interfaces_[j].set_value(val);
             j++;
         }

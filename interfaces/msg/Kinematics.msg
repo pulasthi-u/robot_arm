@@ -1,3 +1,3 @@
-geometry_msgs/Twist target_pose
-geometry_msgs/Twist target_velocity
-geometry_msgs/Twist target_acceleration
+geometry_msgs/Twist pose
+geometry_msgs/Twist velocity
+geometry_msgs/Twist acceleration

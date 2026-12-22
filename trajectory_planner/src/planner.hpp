@@ -4,7 +4,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "interfaces/srv/ee_target.hpp"
 #include "interfaces/msg/kinematics.hpp"
-#include "interfaces/msg/velocity_polynomial.hpp"
+#include "interfaces/msg/ee_velocity.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include <Eigen/Dense>
 #include <memory>
@@ -20,7 +20,7 @@ namespace planner {
         private:
             rclcpp::Service<interfaces::srv::EETarget>::SharedPtr server_;
             rclcpp::Subscription<interfaces::msg::Kinematics>::SharedPtr current_state_sub_;
-            rclcpp::Publisher<interfaces::msg::VelocityPolynomial>::SharedPtr velocity_pub_;
+            rclcpp::Publisher<interfaces::msg::EEVelocity>::SharedPtr velocity_pub_;
 
             geometry_msgs::msg::Twist pi_, vi_, ai_;
 
