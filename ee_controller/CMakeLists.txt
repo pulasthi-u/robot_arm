@@ -20,6 +20,7 @@ find_package(Eigen3 REQUIRED)
 
 add_library(ee_controller SHARED
   src/ee_controller.cpp
+  src/task_space_controller.cpp
 )
 
 target_include_directories(ee_controller

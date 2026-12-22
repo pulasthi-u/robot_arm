@@ -12,12 +12,11 @@ void to_twist(const Eigen::VectorXd& v, geometry_msgs::msg::Twist& t) {
 }
 
 namespace ee_controller {
-    TaskSpaceController::TaskSpaceController() :
+    EEController::EEController() :
         controller_interface::ControllerInterface(),
         chain_(6) {};
     
-    controller_interface::CallbackReturn TaskSpaceController::on_init() {
-        // Declare parameters
+    controller_interface::CallbackReturn EEController::on_init() {
         joint_names_ = auto_declare<std::vector<std::string>>("joints", {});
 
         thetas_ = auto_declare<std::vector<double>>("dh.theta", {});
@@ -29,18 +28,17 @@ namespace ee_controller {
         return controller_interface::CallbackReturn::SUCCESS;
     }
 
-    controller_interface::CallbackReturn TaskSpaceController::on_configure(const rclcpp_lifecycle::State& previous_state) {
-        // Read params and subscribe
+    controller_interface::CallbackReturn EEController::on_configure(const rclcpp_lifecycle::State& previous_state) {
         (void)previous_state;
         
         const auto node = get_node();
 
-        joint_names_ = node->get_parameter("joints").as_string_array();
-        thetas_ = node->get_parameter("dh.theta").as_double_array();
-        ds_ = node->get_parameter("dh.d").as_double_array();
-        as_ = node->get_parameter("dh.a").as_double_array();
-        alphas_ = node->get_parameter("dh.alpha").as_double_array();
-        vars_ = node->get_parameter("var").as_integer_array();
+        joint_names_    = node->get_parameter("joints").as_string_array();
+        thetas_         = node->get_parameter("dh.theta").as_double_array();
+        ds_             = node->get_parameter("dh.d").as_double_array();
+        as_             = node->get_parameter("dh.a").as_double_array();
+        alphas_         = node->get_parameter("dh.alpha").as_double_array();
+        vars_           = node->get_parameter("var").as_integer_array();
 
         for (std::size_t i = 0; i < 6; i++) {
             chain_.add_link(
@@ -57,22 +55,24 @@ namespace ee_controller {
         );
         rt_ee_state_pub_ = std::make_unique<realtime_tools::RealtimePublisher<interfaces::msg::Kinematics>>(ee_state_pub_);
 
-        ee_vel_sub_ = get_node()->create_subscription<interfaces::msg::VelocityPolynomial>(
-            "/ee_target_velocity",
-            rclcpp::SensorDataQoS(),
-            [this](const interfaces::msg::VelocityPolynomial::SharedPtr msg) {
-                RCLCPP_INFO(get_node()->get_logger(), "got a vel cmd on this topic");
-                ee_vel_buf_.writeFromNonRT(*msg);
-                last_cmd_time_ = 0;
-            }
-        );
+        setup_publishers();
+
+        setup_subscriptions();
+
+        // ee_vel_sub_ = get_node()->create_subscription<interfaces::msg::VelocityPolynomial>(
+        //     "/ee_target_velocity",
+        //     rclcpp::SensorDataQoS(),
+        //     [this](const interfaces::msg::VelocityPolynomial::SharedPtr msg) {
+        //         RCLCPP_INFO(get_node()->get_logger(), "got a vel cmd on this topic");
+        //         ee_vel_buf_.writeFromNonRT(*msg);
+        //         last_cmd_time_ = 0;
+        //     }
+        // );
 
         return controller_interface::CallbackReturn::SUCCESS;
     };
 
-    controller_interface::InterfaceConfiguration TaskSpaceController::state_interface_configuration() const {
-        // Specify what state interfaces need to be accessed
-
+    controller_interface::InterfaceConfiguration EEController::state_interface_configuration() const {
         controller_interface::InterfaceConfiguration config;
         config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
 
@@ -85,9 +85,7 @@ namespace ee_controller {
         return config;
     };
 
-    controller_interface::InterfaceConfiguration TaskSpaceController::command_interface_configuration() const {
-        // Specify what command interfaces need to be commanded
-
+    controller_interface::InterfaceConfiguration EEController::command_interface_configuration() const {
         controller_interface::InterfaceConfiguration config;
         config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
 
@@ -99,7 +97,7 @@ namespace ee_controller {
         return config;
     };
 
-    controller_interface::CallbackReturn TaskSpaceController::on_activate(const rclcpp_lifecycle::State& previous_state) {
+    controller_interface::CallbackReturn EEController::on_activate(const rclcpp_lifecycle::State& previous_state) {
         (void)previous_state;
 
         std::size_t num_interfaces = state_interfaces_.size();
@@ -123,12 +121,10 @@ namespace ee_controller {
             }
         }
 
-        return controller_interface::CallbackReturn::SUCCESS;        
+        return controller_interface::CallbackReturn::SUCCESS;
     };
 
-    controller_interface::return_type TaskSpaceController::update(const rclcpp::Time& time, const rclcpp::Duration& period) {
-        // Evaluate what the EE's velocity should be at this time step, compute required joint velocities to achieve it, and command it.
-        // Provide feedback to topic maybe?
+    controller_interface::return_type EEController::update(const rclcpp::Time& time, const rclcpp::Duration& period) {
         Eigen::VectorXd p0_j(6);
         Eigen::VectorXd v0_j(6);
 
@@ -142,42 +138,44 @@ namespace ee_controller {
         Eigen::VectorXd p0 = P0.get_pose();
         Eigen::VectorXd v0 = chain_.get_ee_velocity(v0_j);
 
-        Eigen::VectorXd v(6);
+        // Eigen::VectorXd v(6);
     
-        const auto* msg = ee_vel_buf_.readFromRT();
-        if (msg != nullptr) {
-            if (last_cmd_time_ == 0) {
-                last_cmd_time_ = time.seconds();
-            }
+        // const auto* msg = ee_vel_buf_.readFromRT();
+        // if (msg != nullptr) {
+        //     if (last_cmd_time_ == 0) {
+        //         last_cmd_time_ = time.seconds();
+        //     }
             
-            const double t = time.seconds() - last_cmd_time_;
+        //     const double t = time.seconds() - last_cmd_time_;
             
-            if (t < msg->duration) {
-                Eigen::Matrix<double, 6, 5> M;
-                M << 5*msg->v_x.a, 4*msg->v_x.b, 3*msg->v_x.c, 2*msg->v_x.d, msg->v_x.e,
-                     5*msg->v_y.a, 4*msg->v_y.b, 3*msg->v_y.c, 2*msg->v_y.d, msg->v_y.e,
-                     5*msg->v_z.a, 4*msg->v_z.b, 3*msg->v_z.c, 2*msg->v_z.d, msg->v_z.e,
-                     5*msg->w_x.a, 4*msg->w_x.b, 3*msg->w_x.c, 2*msg->w_x.d, msg->w_x.e,
-                     5*msg->w_y.a, 4*msg->w_y.b, 3*msg->w_y.c, 2*msg->w_y.d, msg->w_y.e,
-                     5*msg->w_z.a, 4*msg->w_z.b, 3*msg->w_z.c, 2*msg->w_z.d, msg->w_z.e;
-                Eigen::Matrix<double, 5, 1> T;
-                T << std::pow(t, 4), std::pow(t, 3), std::pow(t, 2), t, 1;
+        //     if (t < msg->duration) {
+        //         Eigen::Matrix<double, 6, 5> M;
+        //         M << 5*msg->v_x.a, 4*msg->v_x.b, 3*msg->v_x.c, 2*msg->v_x.d, msg->v_x.e,
+        //              5*msg->v_y.a, 4*msg->v_y.b, 3*msg->v_y.c, 2*msg->v_y.d, msg->v_y.e,
+        //              5*msg->v_z.a, 4*msg->v_z.b, 3*msg->v_z.c, 2*msg->v_z.d, msg->v_z.e,
+        //              5*msg->w_x.a, 4*msg->w_x.b, 3*msg->w_x.c, 2*msg->w_x.d, msg->w_x.e,
+        //              5*msg->w_y.a, 4*msg->w_y.b, 3*msg->w_y.c, 2*msg->w_y.d, msg->w_y.e,
+        //              5*msg->w_z.a, 4*msg->w_z.b, 3*msg->w_z.c, 2*msg->w_z.d, msg->w_z.e;
+        //         Eigen::Matrix<double, 5, 1> T;
+        //         T << std::pow(t, 4), std::pow(t, 3), std::pow(t, 2), t, 1;
 
-                v = M * T;
-            } else {
-                v << 0.0, 0.0, 0.0, 0.0, 0, 0.0;
-            }
-        }
+        //         v = M * T;
+        //     } else {
+        //         v << 0.0, 0.0, 0.0, 0.0, 0, 0.0;
+        //     }
+        // }
 
-        Eigen::VectorXd q = chain_.joint_velocities_for(v);
-        Eigen::VectorXd pf_j = p0_j + q * period.seconds();
+        // Eigen::VectorXd q = chain_.joint_velocities_for(v);
+        // Eigen::VectorXd pf_j = p0_j + q * period.seconds();
         
-        std::size_t j = 0;
-        for (Eigen::Index i = 0; i < q.size(); ++i) {
-            double val = q(i) + 0.35 * (pf_j(i) - p0_j(i));
-            command_interfaces_[j].set_value(val);
-            j++;
-        }
+        // std::size_t j = 0;
+        // for (Eigen::Index i = 0; i < q.size(); ++i) {
+        //     double val = q(i) + 0.35 * (pf_j(i) - p0_j(i));
+        //     command_interfaces_[j].set_value(val);
+        //     j++;
+        // }
+
+        control_loop(time, period);
 
         if (rt_ee_state_pub_) {
             interfaces::msg::Kinematics ee_state;
@@ -203,6 +201,6 @@ namespace ee_controller {
 
 }; // namespace ee_controller
 
-#include "pluginlib/class_list_macros.hpp"
+// #include "pluginlib/class_list_macros.hpp"
 
-PLUGINLIB_EXPORT_CLASS(ee_controller::TaskSpaceController, controller_interface::ControllerInterface)
+// PLUGINLIB_EXPORT_CLASS(ee_controller::EEController, controller_interface::ControllerInterface)

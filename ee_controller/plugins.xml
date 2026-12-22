@@ -1,6 +1,6 @@
 <library path="ee_controller">
   <class name="ee_controller/TaskSpaceController"
-         type="ee_controller::TaskSpaceController"
+         type="task_space_controller::TaskSpaceController"
          base_class_type="controller_interface::ControllerInterface">
     <description>
       End-effector Jacobian velocity controller.
