@@ -18,6 +18,9 @@ namespace task_space_controller {
 
             rclcpp::Subscription<interfaces::msg::EEVelocity>::SharedPtr ee_vel_sub_;
             realtime_tools::RealtimeBuffer<interfaces::msg::EEVelocity> ee_vel_buf_;
+
+            bool got_matrix_ = false;
+            Eigen::Matrix<double, 6, 5> M_;
     };
 } // namespace task_space_controller 
 
